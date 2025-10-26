@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyPocketRetire – Dashboard Duit Poket Persaraan (Single‑File)</title>
+<style>
+  :root{
+    --bg:#f7f9fc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#475569;
+    --accent:#2563eb;
+    --ok:#16a34a;
+    --warn:#eab308;
+    --bad:#dc2626;
+    --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+  header{padding:22px 16px 8px;position:sticky;top:0;background:linear-gradient(180deg,rgba(247,249,252,0.95),rgba(247,249,252,0.65));backdrop-filter:saturate(1.5) blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  header h1{margin:0;font-size:1.25rem}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+  main{max-width:1100px;margin:16px auto;padding:0 16px 32px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:900px){.grid{grid-template-columns:1.1fr 1.3fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px rgba(10,20,40,.05)}
+  .card h2{margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-size:1.05rem}
+  .body{padding:12px 14px}
+  .row{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;margin:8px 0}
+  .row>label{color:var(--muted);font-size:.95rem}
+  input[type="number"]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+  input[type="number"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+  select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .hr{height:1px;background:var(--line);margin:10px 0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.ghost{background:transparent}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;color:var(--muted);background:#fff}
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi .item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center}
+  .kpi .item .label{color:var(--muted);font-size:.85rem}
+  .kpi .item .value{font-weight:700;font-size:1.1rem;margin-top:4px}
+  .bar{height:12px;background:#eef2ff;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar>span{display:block;height:100%}
+  .tiny{font-size:.85rem;color:var(--muted)}
+  .flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Liberation Mono","Courier New",monospace}
+  footer{max-width:1100px;margin:24px auto 64px;padding:0 16px;color:var(--muted)}
+  .badge{padding:4px 8px;border-radius:8px;font-size:.85rem}
+  .ok{background:rgba(22,163,74,.12);color:var(--ok);border:1px solid rgba(22,163,74,.35)}
+  .warn{background:rgba(234,179,8,.12);color:var(--warn);border:1px solid rgba(234,179,8,.35)}
+  .bad{background:rgba(220,38,38,.12);color:var(--bad);border:1px solid rgba(220,38,38,.35)}
+  details{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+  details summary{cursor:pointer;color:var(--muted);font-weight:600}
+  @media print{
+    header, .actions, details{display:none}
+    main{max-width:900px}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MyPocketRetire — Duit Poket & Aliran Tunai Persaraan</h1>
+  <p>Versi single‑file (HTML+CSS+JS). Simpan lokal, eksport/import JSON, dan cetak laporan.</p>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- LEFT: INPUTS -->
+    <section class="card">
+      <h2>Input Pendapatan & Komitmen</h2>
+      <div class="body">
+        <div class="row"><label>Pencen bulanan (RM)</label><input type="number" id="pencen" value="4800" min="0" step="50"></div>
+        <div class="row"><label>Pendapatan sampingan (RM)</label><input type="number" id="sampingan" value="417" min="0" step="10" title="≈ RM5,000 setahun"></div>
+        <div class="row"><label>Pengeluaran ganjaran / simpanan (RM)</label><input type="number" id="ganjaran_bulanan" value="0" min="0" step="50" title="Opsyenal – pengeluaran berkala daripada ganjaran/simpanan"></div>
+        <div class="hr"></div>
+        <div class="row"><label>LPPSA / Perumahan (RM)</label><input type="number" id="lppsa" value="1200" min="0" step="50"></div>
+        <div class="row"><label>Pinjaman peribadi (RM)</label><input type="number" id="peribadi" value="4000" min="0" step="50"></div>
+        <div class="row"><label>Komitmen lain (RM)</label><input type="number" id="hutang_lain" value="0" min="0" step="50"></div>
+        <div class="row"><label>Bil & asas (elektrik/air/internet/petrol/dapur) (RM)</label><input type="number" id="bil_asas" value="800" min="0" step="20"></div>
+        <div class="row"><label>Belanja keluarga (RM)</label><input type="number" id="keluarga" value="1000" min="0" step="50"></div>
+        <div class="row"><label>Takaful / Simpanan tetap (RM)</label><input type="number" id="takaful" value="300" min="0" step="20"></div>
+        <div class="hr"></div>
+        <div class="row">
+          <label>Asas kiraan duit poket</label>
+          <select id="poket_asas">
+            <option value="pendapatan">Daripada Pendapatan (pencen+sampingan+pengeluaran)</option>
+            <option value="baki">Daripada Baki Selepas Komitmen</option>
+          </select>
+        </div>
+        <div class="row"><label>Peratus duit poket (%)</label><input type="number" id="poket_pct" value="8" min="0" max="30" step="1"></div>
+        <div class="row"><label>Min duit poket (RM)</label><input type="number" id="poket_min" value="150" min="0" step="10"></div>
+        <div class="row"><label>Had maks duit poket (RM)</label><input type="number" id="poket_max" value="600" min="0" step="10"></div>
+
+        <details style="margin-top:8px">
+          <summary>Pecahan kategori duit poket (boleh ubah %)</summary>
+          <div class="row"><label>Harian</label><input type="number" id="cat_harian" value="40" min="0" max="100"></div>
+          <div class="row"><label>Sumbangan / Sedekah</label><input type="number" id="cat_sosial" value="15" min="0" max="100"></div>
+          <div class="row"><label>Hobi / Hiburan</label><input type="number" id="cat_hobi" value="25" min="0" max="100"></div>
+          <div class="row"><label>Kecemasan kecil</label><input type="number" id="cat_kecemasan" value="15" min="0" max="100"></div>
+          <div class="row"><label>Hadiah / Keluarga</label><input type="number" id="cat_hadiah" value="5" min="0" max="100"></div>
+          <p class="tiny">Jumlah kategori mesti 100%. Sistem akan memberi amaran jika tidak seimbang.</p>
+        </details>
+
+        <div class="actions">
+          <button class="primary" id="kira">Kira & Kemas Kini</button>
+          <button id="simpan">Simpan (Peranti Ini)</button>
+          <button class="ghost" id="reset">Reset</button>
+          <button id="export">Eksport JSON</button>
+          <label class="pill">Import JSON <input id="import" type="file" accept="application/json" style="display:none"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: OUTPUTS -->
+    <section class="card">
+      <h2>Ringkasan & KPI</h2>
+      <div class="body">
+        <div class="kpi">
+          <div class="item">
+            <div class="label">Pendapatan Bulanan</div>
+            <div class="value mono" id="out_pendapatan">RM0</div>
+          </div>
+          <div class="item">
+            <div class="label">Jumlah Komitmen</div>
+            <div class="value mono" id="out_komitmen">RM0</div>
+          </div>
+          <div class="item">
+            <div class="label">Baki Sebelum Poket</div>
+            <div class="value mono" id="out_baki0">RM0</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <label>Duit Poket Bulanan (auto)</label>
+          <div class="mono" id="out_poket">RM0</div>
+        </div>
+        <div class="bar" aria-label="Peratus duit poket">
+          <span id="bar_poket" style="width:0%;background:linear-gradient(90deg,var(--accent),#60a5fa)"></span>
+        </div>
+        <p class="tiny" id="poket_note"></p>
+
+        <div class="hr"></div>
+
+        <div class="kpi">
+          <div class="item">
+            <div class="label">Baki Akhir (selepas poket)</div>
+            <div class="value mono" id="out_baki_akhir">RM0</div>
+            <div id="baki_badge" class="badge ok">Sihat</div>
+          </div>
+          <div class="item">
+            <div class="label">Nisbah Keperluan : Simpanan : Poket</div>
+            <div class="value mono" id="out_nisbah">-</div>
+          </div>
+          <div class="item">
+            <div class="label">Skor Disiplin (% komitmen ≤ pendapatan)</div>
+            <div class="value mono" id="out_skor">-</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <h3 style="margin:4px 0 6px">Pecahan Duit Poket</h3>
+        <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="row"><label>Harian</label><div class="mono" id="out_harian">RM0</div></div>
+          <div class="row"><label>Sumbangan / Sedekah</label><div class="mono" id="out_sosial">RM0</div></div>
+          <div class="row"><label>Hobi / Hiburan</label><div class="mono" id="out_hobi">RM0</div></div>
+          <div class="row"><label>Kecemasan kecil</label><div class="mono" id="out_kecemasan">RM0</div></div>
+          <div class="row"><label>Hadiah / Keluarga</label><div class="mono" id="out_hadiah">RM0</div></div>
+        </div>
+
+        <details style="margin-top:12px">
+          <summary>Butiran Pengiraan</summary>
+          <pre class="tiny mono" id="debug"></pre>
+        </details>
+
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Simulasi 12 Bulan (What‑If)</h2>
+    <div class="body">
+      <div class="row">
+        <label>Laraskan peratus duit poket (%)</label>
+        <input type="number" id="sim_poket_pct" value="8" min="0" max="30" step="1">
+      </div>
+      <div class="row">
+        <label>Kenaikan kos sara hidup (inflasi % setahun)</label>
+        <input type="number" id="sim_inflasi" value="3" min="0" max="20" step="0.5">
+      </div>
+      <div class="actions">
+        <button id="run_sim">Jalankan Simulasi</button>
+        <button id="print">Cetak / PDF</button>
+      </div>
+      <div class="hr"></div>
+      <div id="sim_table" class="tiny"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Nota:</strong> Lalai nilai diisi untuk memudahkan permulaan (pencen 4,800; sampingan 417; LPPSA 1,200; peribadi 4,000; dsb.). Laraskan ikut situasi sebenar. Aplikasi ini menyimpan tetapan di peranti (localStorage) dan membolehkan eksport/import JSON.</p>
+  <p>© 2025 MyPocketRetire – Dibina untuk kegunaan persaraan awal & pengurusan duit poket. Single‑file, sesuai dihoskan di GitHub Pages.</p>
+</footer>
+
+<script>
+function RM(n){return "RM"+Number(n).toLocaleString('ms-MY',{maximumFractionDigits:0})}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function pct(n,d){return d>0? (n/d*100):0}
+function byId(id){return document.getElementById(id)}
+function num(id){return Number(byId(id).value||0)}
+
+function getInputs(){
+  return {
+    pencen:num('pencen'),
+    sampingan:num('sampingan'),
+    ganjaran_bulanan:num('ganjaran_bulanan'),
+    lppsa:num('lppsa'),
+    peribadi:num('peribadi'),
+    hutang_lain:num('hutang_lain'),
+    bil_asas:num('bil_asas'),
+    keluarga:num('keluarga'),
+    takaful:num('takaful'),
+    poket_asas:byId('poket_asas').value,
+    poket_pct:num('poket_pct'),
+    poket_min:num('poket_min'),
+    poket_max:num('poket_max'),
+    cat:{harian:num('cat_harian'), sosial:num('cat_sosial'), hobi:num('cat_hobi'), kecemasan:num('cat_kecemasan'), hadiah:num('cat_hadiah')}
+  }
+}
+
+function setBadge(el, status){
+  el.className="badge "+(status==='ok'?'ok':status==='warn'?'warn':'bad');
+  el.textContent=status==='ok'?'Sihat':status==='warn'?'Berjaga‑jaga':'Defisit';
+}
+
+function compute(){
+  const x=getInputs();
+  const pendapatan=x.pencen + x.sampingan + x.ganjaran_bulanan;
+  const komitmen = x.lppsa + x.peribadi + x.hutang_lain + x.bil_asas + x.keluarga + x.takaful;
+  const baki0 = pendapatan - komitmen;
+
+  // Duit poket berdasarkan asas pilihan
+  let asas = (x.poket_asas==='pendapatan') ? pendapatan : Math.max(baki0,0);
+  let poket_auto = Math.round(asas * (x.poket_pct/100));
+  // Terapkan min & max dan lindung defisit
+  if(baki0<=0){ poket_auto = Math.min(poket_auto, Math.max(0, x.poket_min)); } // jika defisit, minima tidak memaksa negatif
+  poket_auto = clamp(poket_auto, 0, x.poket_max);
+
+  const baki_akhir = baki0 - poket_auto;
+
+  // Nisbah ringkas
+  const keperluan = x.lppsa + x.peribadi + x.hutang_lain + x.bil_asas + x.keluarga;
+  const simpanan = x.takaful; // diambil sebagai "simpanan tetap/takaful"
+  const poket = poket_auto;
+  const total_use = Math.max(keperluan+simpanan+poket,1);
+  const nisbah = [keperluan, simpanan, poket].map(v=>Math.round(pct(v,total_use))).join(" : ");
+
+  // Skor Disiplin = min(100, pendapatan/komitmen*100), clamp 0-120
+  const skor = clamp(Math.round(pct(pendapatan, Math.max(komitmen,1))),0,120);
+
+  // Kategori poket
+  const totalCat = x.cat.harian+x.cat.sosial+x.cat.hobi+x.cat.kecemasan+x.cat.hadiah;
+  const warnKategori = (Math.abs(totalCat-100)>0);
+  const outCat = {
+    harian: Math.round(poket_auto * (x.cat.harian/100)),
+    sosial: Math.round(poket_auto * (x.cat.sosial/100)),
+    hobi: Math.round(poket_auto * (x.cat.hobi/100)),
+    kecemasan: Math.round(poket_auto * (x.cat.kecemasan/100)),
+    hadiah: Math.round(poket_auto * (x.cat.hadiah/100)),
+  };
+
+  // UI updates
+  byId('out_pendapatan').textContent=RM(pendapatan);
+  byId('out_komitmen').textContent=RM(komitmen);
+  byId('out_baki0').textContent=RM(baki0);
+  byId('out_poket').textContent=RM(poket_auto);
+  byId('bar_poket').style.width = clamp((poket_auto/Math.max(pendapatan,1))*100,0,100)+'%';
+  byId('out_baki_akhir').textContent=RM(baki_akhir);
+  byId('out_nisbah').textContent=nisbah;
+  byId('out_skor').textContent=skor+"%";
+  byId('out_harian').textContent=RM(outCat.harian);
+  byId('out_sosial').textContent=RM(outCat.sosial);
+  byId('out_hobi').textContent=RM(outCat.hobi);
+  byId('out_kecemasan').textContent=RM(outCat.kecemasan);
+  byId('out_hadiah').textContent=RM(outCat.hadiah);
+
+  // Badge status
+  const badge = byId('baki_badge');
+  if(baki_akhir>=500){ setBadge(badge,'ok'); }
+  else if(baki_akhir>=0){ setBadge(badge,'warn'); }
+  else { setBadge(badge,'bad'); }
+
+  // Nota poket
+  let note = `Asas: ${x.poket_asas==='pendapatan'?'Pendapatan':'Baki selepas komitmen'}. Peratus ditetapkan ${x.poket_pct}%.`;
+  if(baki0<=0) note += " Nota: Baki sebelum poket negatif – sistem mengehadkan poket supaya tidak menambah defisit.";
+  if(warnKategori) note += " Amaran: jumlah pecahan kategori tidak sama dengan 100%.";
+  byId('poket_note').textContent = note;
+
+  // Debug
+  const dbg = {
+    pendapatan, komitmen, baki0, poket_auto, baki_akhir,
+    nisbah:{keperluan, simpanan, poket},
+    kategori_pct:x.cat, kategori_rm:outCat
+  };
+  byId('debug').textContent = JSON.stringify(dbg,null,2);
+
+  return {pendapatan, komitmen, baki0, poket_auto, baki_akhir};
+}
+
+function save(){
+  const data = {
+    ...getInputs(),
+    ts:new Date().toISOString()
+  };
+  localStorage.setItem('mpr_state', JSON.stringify(data));
+  alert('Disimpan ke peranti ini.');
+}
+
+function load(){
+  const raw = localStorage.getItem('mpr_state');
+  if(!raw) return compute();
+  try{
+    const x=JSON.parse(raw);
+    if(typeof x.pencen!=='undefined'){
+      byId('pencen').value=x.pencen;
+      byId('sampingan').value=x.sampingan;
+      byId('ganjaran_bulanan').value=x.ganjaran_bulanan||0;
+      byId('lppsa').value=x.lppsa;
+      byId('peribadi').value=x.peribadi;
+      byId('hutang_lain').value=x.hutang_lain||0;
+      byId('bil_asas').value=x.bil_asas;
+      byId('keluarga').value=x.keluarga;
+      byId('takaful').value=x.takaful;
+      byId('poket_asas').value=x.poket_asas||'pendapatan';
+      byId('poket_pct').value=x.poket_pct||8;
+      byId('poket_min').value=x.poket_min||150;
+      byId('poket_max').value=x.poket_max||600;
+      byId('cat_harian').value=x.cat?.harian??40;
+      byId('cat_sosial').value=x.cat?.sosial??15;
+      byId('cat_hobi').value=x.cat?.hobi??25;
+      byId('cat_kecemasan').value=x.cat?.kecemasan??15;
+      byId('cat_hadiah').value=x.cat?.hadiah??5;
+    }
+  }catch(e){console.warn(e)}
+  compute();
+}
+
+function resetAll(){
+  localStorage.removeItem('mpr_state');
+  location.reload();
+}
+
+function exportJSON(){
+  const data = {...getInputs(), app:"MyPocketRetire", v:1, ts:new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mypocketretire.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const x=JSON.parse(reader.result);
+      if(!x) return;
+      // assign if present
+      const assign = (id,val)=>{ if(typeof val!=='undefined') byId(id).value=val };
+      assign('pencen',x.pencen);
+      assign('sampingan',x.sampingan);
+      assign('ganjaran_bulanan',x.ganjaran_bulanan);
+      assign('lppsa',x.lppsa);
+      assign('peribadi',x.peribadi);
+      assign('hutang_lain',x.hutang_lain);
+      assign('bil_asas',x.bil_asas);
+      assign('keluarga',x.keluarga);
+      assign('takaful',x.takaful);
+      assign('poket_pct',x.poket_pct);
+      assign('poket_min',x.poket_min);
+      assign('poket_max',x.poket_max);
+      if(x.poket_asas) byId('poket_asas').value=x.poket_asas;
+      if(x.cat){
+        assign('cat_harian',x.cat.harian);
+        assign('cat_sosial',x.cat.sosial);
+        assign('cat_hobi',x.cat.hobi);
+        assign('cat_kecemasan',x.cat.kecemasan);
+        assign('cat_hadiah',x.cat.hadiah);
+      }
+      compute();
+      alert('Data diimport.');
+    }catch(e){ alert('Fail tidak sah.'); }
+  };
+  reader.readAsText(file);
+}
+
+function simulate(){
+  // menggunakan input semasa + slider simulasi
+  const base = getInputs();
+  const inflasi = num('sim_inflasi')/100;
+  const targetPct = num('sim_poket_pct');
+  // Clone
+  let pencen=base.pencen, sampingan=base.sampingan, ganjaran=base.ganjaran_bulanan;
+  let lppsa=base.lppsa, peribadi=base.peribadi, hutang_lain=base.hutang_lain, bil=base.bil_asas, keluarga=base.keluarga, takaful=base.takaful;
+  let poket_asas=base.poket_asas, poket_min=base.poket_min, poket_max=base.poket_max;
+
+  const rows = [];
+  for(let m=1;m<=12;m++){
+    // inflasi diaplikasi pada kos asas dan keluarga sahaja (lebih realistik)
+    if(m>1){ bil=Math.round(bil*(1+inflasi/12)); keluarga=Math.round(keluarga*(1+inflasi/12)); }
+    const pendapatan=pencen+sampingan+ganjaran;
+    const komitmen=lppsa+peribadi+hutang_lain+bil+keluarga+takaful;
+    const baki0=pendapatan-komitmen;
+    const asas=(poket_asas==='pendapatan')?pendapatan:Math.max(baki0,0);
+    let poket=Math.round(asas*(targetPct/100));
+    if(baki0<=0){ poket=Math.min(poket, Math.max(0,poket_min)); }
+    poket=clamp(poket,0,poket_max);
+    const baki=baki0-poket;
+    rows.push({bulan:m, pendapatan, komitmen, poket, baki});
+  }
+
+  // Render table
+  let html = `<div class="tiny">Nota: Inflasi hanya diaplikasikan pada bil & belanja keluarga. Peratus poket simulasi: ${targetPct}%.</div>`;
+  html += `<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;margin-top:6px">`;
+  html += `<thead><tr>
+    <th style="text-align:left;border-bottom:1px solid var(--line);padding:6px">Bulan</th>
+    <th style="text-align:right;border-bottom:1px solid var(--line);padding:6px">Pendapatan</th>
+    <th style="text-align:right;border-bottom:1px solid var(--line);padding:6px">Komitmen</th>
+    <th style="text-align:right;border-bottom:1px solid var(--line);padding:6px">Duit Poket</th>
+    <th style="text-align:right;border-bottom:1px solid var(--line);padding:6px">Baki</th>
+  </tr></thead><tbody>`;
+  let totalBaki=0;
+  rows.forEach(r=>{
+    totalBaki+=r.baki;
+    const cls = r.baki>=0?'ok': (r.baki>-500?'warn':'bad');
+    html+=`<tr>
+      <td style="padding:6px">Bulan ${r.bulan}</td>
+      <td style="padding:6px;text-align:right" class="mono">${RM(r.pendapatan)}</td>
+      <td style="padding:6px;text-align:right" class="mono">${RM(r.komitmen)}</td>
+      <td style="padding:6px;text-align:right" class="mono">${RM(r.poket)}</td>
+      <td style="padding:6px;text-align:right" class="mono"><span class="badge ${cls}">${RM(r.baki)}</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div style="margin-top:8px"><span class="pill">Jumlah baki 12 bulan: <b class="mono">${RM(totalBaki)}</b></span></div>`;
+  byId('sim_table').innerHTML=html;
+}
+
+function bind(){
+  byId('kira').addEventListener('click', compute);
+  byId('simpan').addEventListener('click', save);
+  byId('reset').addEventListener('click', resetAll);
+  byId('export').addEventListener('click', exportJSON);
+  byId('import').addEventListener('change', e=>importJSON(e.target.files[0]));
+  byId('run_sim').addEventListener('click', simulate);
+  byId('print').addEventListener('click', ()=>window.print());
+  // auto compute on input changes
+  document.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener('input', ()=>{ if(el.id!=='import') compute(); });
+  });
+  // click on "Import JSON" label to open file picker
+  document.querySelector('label.pill').addEventListener('click', ()=>byId('import').click());
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{ bind(); load(); compute(); });
+</script>
+</body>
+</html>
